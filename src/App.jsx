@@ -21,7 +21,14 @@ function App() {
     warm: 'from-orange-500 to-orange-600'
   }
 
-  const getImageForActivity = (category) => {
+  const getImageForActivity = (activity) => {
+    // Google Sheetsから取得した画像URLを優先的に使用
+    if (activity && activity.画像URL) {
+      return activity.画像URL
+    }
+    
+    // フォールバック: カテゴリーに基づいてデフォルト画像を使用
+    const category = activity?.category || activity?.カテゴリー || ''
     switch (category) {
       case '行事':
         return studentActivities
@@ -146,7 +153,14 @@ function HomePage({ onActivityClick, onAnnouncementClick }) {
     warm: 'from-orange-500 to-orange-600'
   }
 
-  const getImageForActivity = (category) => {
+  const getImageForActivity = (activity) => {
+    // Google Sheetsから取得した画像URLを優先的に使用
+    if (activity && activity.画像URL) {
+      return activity.画像URL
+    }
+    
+    // フォールバック: カテゴリーに基づいてデフォルト画像を使用
+    const category = activity?.category || activity?.カテゴリー || ''
     switch (category) {
       case '行事':
         return studentActivities
@@ -331,7 +345,7 @@ function HomePage({ onActivityClick, onAnnouncementClick }) {
                 >
                   <div className="aspect-video overflow-hidden">
                     <img 
-                      src={getImageForActivity(activity.category)} 
+                      src={getImageForActivity(activity)} 
                       alt={activity.title}
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                     />
@@ -397,19 +411,19 @@ function HomePage({ onActivityClick, onAnnouncementClick }) {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
-                      {announcement.important && (
+                      {announcement.重要 && (
                         <span className="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
                           重要
                         </span>
                       )}
                       <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${colorPalette.secondary} text-white`}>
-                        {announcement.category}
+                        {announcement.カテゴリー || announcement.category}
                       </span>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{announcement.title}</h3>
-                    <p className="text-gray-600 text-sm line-clamp-2">{announcement.excerpt}</p>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{announcement.タイトル || announcement.title}</h3>
+                    <p className="text-gray-600 text-sm line-clamp-2">{announcement.内容 || announcement.excerpt}</p>
                   </div>
-                  <span className="text-sm text-gray-500 ml-4">{announcement.date}</span>
+                  <span className="text-sm text-gray-500 ml-4">{announcement.日付 || announcement.date}</span>
                 </div>
               </motion.div>
             ))}
@@ -471,7 +485,14 @@ function ActivitiesPage({ onActivityClick }) {
     warm: 'from-orange-500 to-orange-600'
   }
 
-  const getImageForActivity = (category) => {
+  const getImageForActivity = (activity) => {
+    // Google Sheetsから取得した画像URLを優先的に使用
+    if (activity && activity.画像URL) {
+      return activity.画像URL
+    }
+    
+    // フォールバック: カテゴリーに基づいてデフォルト画像を使用
+    const category = activity?.category || activity?.カテゴリー || ''
     switch (category) {
       case '行事':
         return studentActivities
@@ -584,7 +605,7 @@ function ActivitiesPage({ onActivityClick }) {
               >
                 <div className="aspect-video overflow-hidden">
                   <img 
-                    src={getImageForActivity(activity.category)} 
+                    src={getImageForActivity(activity)}
                     alt={activity.title}
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
@@ -630,7 +651,7 @@ function AnnouncementsPage({ onAnnouncementClick }) {
         setAnnouncements(data)
         setFilteredAnnouncements(data)
         
-        const uniqueCategories = ['すべて', ...new Set(data.map(announcement => announcement.category))]
+        const uniqueCategories = ['すべて', ...new Set(data.map(announcement => announcement.カテゴリー || announcement.category))]
         setCategories(uniqueCategories)
       } catch (error) {
         console.error('お知らせの取得に失敗しました:', error)
@@ -646,7 +667,7 @@ function AnnouncementsPage({ onAnnouncementClick }) {
     if (selectedCategory === 'すべて') {
       setFilteredAnnouncements(announcements)
     } else {
-      setFilteredAnnouncements(announcements.filter(announcement => announcement.category === selectedCategory))
+      setFilteredAnnouncements(announcements.filter(announcement => (announcement.カテゴリー || announcement.category) === selectedCategory))
     }
   }, [selectedCategory, announcements])
 
@@ -728,19 +749,19 @@ function AnnouncementsPage({ onAnnouncementClick }) {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
-                      {announcement.important && (
+                      {announcement.重要 && (
                         <span className="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
                           重要
                         </span>
                       )}
                       <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${colorPalette.secondary} text-white`}>
-                        {announcement.category}
+                        {announcement.カテゴリー || announcement.category}
                       </span>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{announcement.title}</h3>
-                    <p className="text-gray-600 text-sm line-clamp-2">{announcement.excerpt}</p>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{announcement.タイトル || announcement.title}</h3>
+                    <p className="text-gray-600 text-sm line-clamp-2">{announcement.内容 || announcement.excerpt}</p>
                   </div>
-                  <span className="text-sm text-gray-500 ml-4">{announcement.date}</span>
+                  <span className="text-sm text-gray-500 ml-4">{announcement.日付 || announcement.date}</span>
                 </div>
               </motion.div>
             ))}
@@ -877,7 +898,14 @@ function SubmissionsPage() {
 
 // 活動詳細ページ
 function ActivityDetailPage({ activity, onBack }) {
-  const getImageForActivity = (category) => {
+  const getImageForActivity = (activity) => {
+    // Google Sheetsから取得した画像URLを優先的に使用
+    if (activity && activity.画像URL) {
+      return activity.画像URL
+    }
+    
+    // フォールバック: カテゴリーに基づいてデフォルト画像を使用
+    const category = activity?.category || activity?.カテゴリー || ''
     switch (category) {
       case '行事':
         return studentActivities
@@ -928,7 +956,7 @@ function ActivityDetailPage({ activity, onBack }) {
             {/* ヘッダー画像 */}
             <div className="aspect-video overflow-hidden">
               <img 
-                src={getImageForActivity(activity.category)} 
+                src={getImageForActivity(activity)} 
                 alt={activity.title}
                 className="w-full h-full object-cover"
               />
